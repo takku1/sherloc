@@ -91,6 +91,7 @@ Reproducibility target:
 Initial model:
 Alternative models:
 Unknowns:
+Dependency graph: (For standard and full modes)
 
 Model scorecard:
 Evidence registry:
@@ -130,6 +131,7 @@ N. Claim:
    Basis:
    Prediction:
    Test / inspection:
+   Execution command:
    Cost:
    Evidence type:
    Base rate / reference class:
@@ -142,6 +144,8 @@ N. Claim:
 ```
 
 Do not mix observation and inference. Observations are raw evidence. Inferences are interpretations of evidence.
+
+Use `Execution command` to provide a literal, runnable shell command, script, or query when the evidence is technical (e.g., code analysis, log trace, benchmark). If not applicable, write `N/A`.
 
 Use `Base rate / reference class` for empirical claims about likelihood, frequency, normality, rarity, risk, prevalence, or forecast outcomes. If no defensible reference class is available, write `Unavailable` and explain the consequence in `Inference`.
 
@@ -197,6 +201,40 @@ General decomposition pattern:
 Use variables to expose hidden assumptions. If a claim depends on an undefined variable, mark that claim `Open` or `Assumption`.
 
 If the investigation requires machine-checkable transition rules, exhaustive state search, invariant verification, or satisfiability checking, use an external formal tool or modeling language and cite that artifact in `Reproducibility`.
+
+## Dependency Graph
+
+In `standard` and `full` modes, generate a Mermaid.js flowchart to visualize the derivation path.
+
+- **Structure**: `flowchart TD`
+- **Nodes**: Claim IDs (e.g., `1`, `2.1`).
+- **Edges**: `A --> B` where B `Depends on` A.
+- **Styling**: 
+  - `Established` / `Supports`: green stroke.
+  - `Falsified` / `Contradicts`: red stroke.
+  - `Quarantined`: yellow stroke.
+  - `Open` / `Pending`: dashed border.
+
+Example:
+```mermaid
+flowchart TD
+    M0[Initial Model] --> 1
+    1[Claim 1: Established] --> 1.1[Claim 1.1: Pending]
+    style 1 stroke:#0f0
+    style 1.1 stroke-dasharray: 5 5
+```
+
+## Confidence Calibration
+
+To prevent "confidence inflation" and ensure rigor in qualitative assessments, map `qualitative judgment` to the following subjective probability ranges:
+
+| Label | Subjective Probability | Rationale / Betting Odds |
+| :--- | :--- | :--- |
+| **High** | > 90% | Virtual certainty. Would bet at 9:1 odds. Supported by direct, reproducible evidence. |
+| **Medium** | 60% - 90% | Probable. More likely than not, but significant unknowns or adversarial paths remain. |
+| **Low** | < 60% | Speculative. Insufficient evidence or evenly balanced by counter-arguments. |
+
+If an investigation uses a specific probability framework (e.g., Brier-scored forecasts), that framework's definitions override this table.
 
 ## Status Labels
 
@@ -512,9 +550,13 @@ Investigate the question as a bounded empirical derivation. Default to standard 
 
 Start with: Question, Mode, Decision target, Evidence standard, Depth target, Stop condition, Reproducibility target, Initial model, Alternative models, Unknowns.
 
+If mode is standard or full, include a 'Dependency graph:' section using Mermaid.js (flowchart TD) to map the derivation path. Style nodes based on status (green for established, red for falsified).
+
 If mode is unclear, run the mode check. If formalism is unclear, run the formalism check.
 
-Maintain a dependency-aware proof ledger. For each proof line include: Claim id, Depends on, Supports/Weakens model(s), Depth, Basis, Prediction, Test/inspection, Cost, Evidence type, Base rate/reference class when relevant, Confidence method, Observation, Inference, Status, Confidence before/after.
+Maintain a dependency-aware proof ledger. For each proof line include: Claim id, Depends on, Supports/Weakens model(s), Depth, Basis, Prediction, Test/inspection, Execution command, Cost, Evidence type, Base rate/reference class when relevant, Confidence method, Observation, Inference, Status, Confidence before/after.
+
+Use 'Execution command' to provide runnable code/commands for technical evidence. Use the Confidence Calibration table to map qualitative labels to probabilities (High > 90%, Medium 60-90%, Low < 60%).
 
 Use a variable sketch only when it prevents ambiguity. Use external formal tools when machine-checkable state, invariants, satisfiability, or exhaustive search are required.
 

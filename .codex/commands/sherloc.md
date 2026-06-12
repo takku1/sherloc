@@ -30,6 +30,7 @@ Reproducibility target:
 Initial model:
 Alternative models:
 Unknowns:
+Dependency graph: (For standard and full modes - Mermaid.js flowchart TD)
 
 Model scorecard:
 Evidence registry:
@@ -43,6 +44,7 @@ Proof ledger:
    Basis:
    Prediction:
    Test / inspection:
+   Execution command:
    Cost:
    Evidence type:
    Observation:
@@ -88,9 +90,11 @@ Use only these status labels:
 4. Keep alternative models visible until evidence eliminates them.
 5. Every major claim needs evidence, a source, a test, a calculation, or an explicit `Assumption` label.
 6. Prefer the lowest-cost discriminating test.
-7. Respect the requested depth.
-8. Mark unexpanded depth-limit claims as `Open`, `Pending`, or `Assumption`.
-9. Track contradictions continuously.
-10. End with coverage, uncertainty, failure modes, and disconfirming evidence.
-11. In `full` mode, assign ids to models, claims, evidence, assumptions, invariants, contradictions, Serendipity events, and experiments.
-12. In `full` mode, maintain model scores and a reproducibility trail.
+7. Use `Execution command` for literal, runnable code/commands on technical claims.
+8. Map qualitative confidence: High (>90%), Medium (60-90%), Low (<60%).
+9. Respect the requested depth.
+10. Mark unexpanded depth-limit claims as `Open`, `Pending`, or `Assumption`.
+11. Track contradictions continuously.
+12. End with coverage, uncertainty, failure modes, and disconfirming evidence.
+13. In `full` mode, assign ids to models, claims, evidence, assumptions, invariants, contradictions, Serendipity events, and experiments.
+14. In `full` mode, maintain model scores and a reproducibility trail.

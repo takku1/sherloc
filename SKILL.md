@@ -52,6 +52,7 @@ Depth target: [Recursive depth limit]
 Initial model: [Primary hypothesis]
 Alternative models: [Competing hypotheses]
 Unknowns: [Unresolved variables]
+Dependency graph: [Required for standard/full: Mermaid.js flowchart TD mapping Claim IDs and Status]
 
 Proof ledger:
 [Ledger entries]
@@ -76,6 +77,7 @@ N. Claim: [Atomic sub-claim]
    Depth: [Integer: 0=root, 1=direct evidence, n=recursive obligation]
    Basis: [Rational basis for claim]
    Test / inspection: [Verification protocol]
+   Execution command: [Literal shell command/script for technical evidence, or "N/A"]
    Cost: [very low | low | medium | high | very high]
    Evidence type: [mathematical proof | calculation | experiment | observation | source citation | simulation | static analysis | benchmark | trace | expert testimony | assumption]
    Base rate / reference class: [Empirical frequency or "Unavailable"]
@@ -93,5 +95,6 @@ N. Claim: [Atomic sub-claim]
 2. **Dependency Propagation:** If a prerequisite claim status changes to `Falsified` or `Contradicts`, update all dependent claims to `Quarantined` or `Open`.
 3. **Paraconsistent Quarantine:** Localize contradictions. Mark dependency-tainted claims as `Quarantined` and continue reasoning in unaffected logical regions.
 4. **Serendipity Pivot:** Execute `Serendipity` when an alternative model achieves superior support, a core dependency is invalidated, or a hidden variable is identified. Define the explicit pivot threshold.
-5. **Epistemological Distinction:** Differentiate between internal coherence (logical consistency) and external correspondence (empirical matching).
-6. **Logical Aggregation:** Explicitly state the method used to rank models (e.g., qualitative weighing, Bayesian update, likelihood ratio).
+5. **Confidence Calibration:** Map qualitative labels to probabilities: High (>90%), Medium (60-90%), Low (<60%).
+6. **Epistemological Distinction:** Differentiate between internal coherence (logical consistency) and external correspondence (empirical matching).
+7. **Logical Aggregation:** Explicitly state the method used to rank models (e.g., qualitative weighing, Bayesian update, likelihood ratio).
