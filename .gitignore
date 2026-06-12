@@ -1,0 +1,22 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temp files
+*.tmp
+*.bak
+*.swp
+
+# Local memory/notes (private)
+MEMORY.md
+memory/
+
+# Credentials (just in case)
+.env
+*.key
+*.pem
+
+# Gemini CLI / Agent temp files
+.gemini/
+.windsurf/
+.cursor/
