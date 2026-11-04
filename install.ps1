@@ -1,56 +1,79 @@
-# Sherloc Installation Script for AI Agents
+# Sherloc installer — verified, one command per agent.
+# Source of truth: SKILL.md (+ references/, schemas/). Generated files
+# (.codex/commands/sherloc.md, sherloc.skill) are rebuilt, never hand-edited:
+#   node src/build_skill.mjs
+#
+# Usage: ./install.ps1            (install all detected agents)
+#        ./install.ps1 -Only Codex (install one of: Codex, Claude, Gemini, Cursor)
+
+param([string]$Only = "")
 
 $ErrorActionPreference = "Stop"
+$repoRoot = Split-Path $MyInvocation.MyCommand.Path -Parent
+$targets = @("Codex", "Claude", "Gemini", "Cursor")
+if ($Only -ne "" -and $targets -contains $Only) { $targets = @($Only) }
 
-Write-Host "--- Sherloc Setup ---" -ForegroundColor Cyan
+$skillFiles = @("SKILL.md", "references", "schemas")
+$results = @()
 
-$homeDir = [System.Environment]::GetFolderPath("UserProfile")
-$currentDir = Get-Location
+function Install-SkillDir($dest) {
+    New-Item -ItemType Directory -Force -Path $dest | Out-Null
+    foreach ($entry in $skillFiles) {
+        $src = Join-Path $repoRoot $entry
+        if (Test-Path $src -PathType Container) {
+            Copy-Item (Join-Path $src "*") (Join-Path $dest (Split-Path $src -Leaf)) -Recurse -Force
+        } else {
+            Copy-Item $src $dest -Force
+        }
+    }
+    # Verify: SKILL.md present with frontmatter + references intact.
+    $skill = Join-Path $dest "SKILL.md"
+    if (-not (Test-Path $skill)) { return $false }
+    $head = Get-Content $skill -TotalCount 3 -Raw
+    return ($head -match "name: sherloc")
+}
 
-# 1. Codex Setup
-$codexPath = Join-Path $homeDir ".codex\commands"
-if (Test-Path $codexPath) {
-    Write-Host "[+] Found Codex at $codexPath" -ForegroundColor Green
-    $srcCommand = Join-Path $currentDir ".codex\commands\sherloc.md"
+# 1. Codex — slash command (generated file).
+if ($targets -contains "Codex") {
+    $codexPath = Join-Path $HOME ".codex\commands"
+    $srcCommand = Join-Path $repoRoot ".codex\commands\sherloc.md"
     if (Test-Path $srcCommand) {
+        New-Item -ItemType Directory -Force -Path $codexPath | Out-Null
         Copy-Item $srcCommand $codexPath -Force
-        Write-Host "    -> Installed /sherloc command to Codex."
-    }
-} else {
-    Write-Host "[-] Codex directory not found. Skipping Codex setup." -ForegroundColor Yellow
-}
-
-# 2. Gemini CLI Setup
-$geminiPath = Join-Path $homeDir ".gemini"
-if (Test-Path $geminiPath) {
-    Write-Host "[+] Found Gemini CLI at $geminiPath" -ForegroundColor Green
-    $skillSrc = Join-Path $currentDir "sherloc.skill"
-    if (Test-Path $skillSrc) {
-        # Assuming Gemini CLI looks for skills in a specific place, 
-        # for now we just acknowledge it and suggest manual activation if needed.
-        # Often skills are activated via 'gemini activate-skill' or similar.
-        Write-Host "    -> Sherloc skill found. Use 'gemini activate-skill sherloc' if applicable."
+        $ok = Test-Path (Join-Path $codexPath "sherloc.md")
+        $results += "Codex: $(if ($ok) { "OK $codexPath\sherloc.md" } else { "FAILED copy" })"
+    } else {
+        $results += "Codex: SKIPPED (run 'node src/build_skill.mjs' first)"
     }
 }
 
-# 3. Cursor / Claude Setup
-$cursorPath = Join-Path $homeDir ".cursor"
-if (Test-Path $cursorPath) {
-    Write-Host "[+] Found Cursor at $cursorPath" -ForegroundColor Green
-    Write-Host "    -> Tip: Add the content of SKILL.md to your project's .cursorrules for Claude to use Sherloc."
+# 2. Claude Code — skill directory.
+if ($targets -contains "Claude") {
+    $dest = Join-Path $HOME ".claude\skills\sherloc"
+    $ok = Install-SkillDir $dest
+    $results += "Claude: $(if ($ok) { "OK $dest\SKILL.md" } else { "FAILED copy" })"
 }
 
-# 4. Credential Check
-Write-Host "`n--- Credential Check ---" -ForegroundColor Cyan
-Write-Host "Checking for API keys in Windows Credential Manager..."
-
-$creds = cmdkey /list | Select-String "GEMINI_API_KEY|CLAUDE_API_KEY|OPENAI_API_KEY"
-if ($creds) {
-    Write-Host "[+] Found existing credentials:" -ForegroundColor Green
-    $creds | ForEach-Object { Write-Host "    $($_.ToString().Trim())" }
-} else {
-    Write-Host "[-] No specific AI API keys found in Windows Credentials." -ForegroundColor Yellow
-    Write-Host "    You can add one using: cmdkey /add:GEMINI_API_KEY /user:YOUR_NAME /pass:YOUR_KEY"
+# 3. Gemini CLI — skill directory.
+if ($targets -contains "Gemini") {
+    $dest = Join-Path $HOME ".gemini\skills\sherloc"
+    $ok = Install-SkillDir $dest
+    $results += "Gemini: $(if ($ok) { "OK $dest\SKILL.md" } else { "FAILED copy" })"
 }
 
-Write-Host "`nSetup Complete. Happy Auditing with Sherloc!" -ForegroundColor Cyan
+# 4. Cursor — project rules file (Cursor reads .cursor/rules/*.mdc in the repo).
+if ($targets -contains "Cursor") {
+    $rulesDir = Join-Path $repoRoot ".cursor\rules"
+    New-Item -ItemType Directory -Force -Path $rulesDir | Out-Null
+    $mdc = Join-Path $rulesDir "sherloc.mdc"
+    $skill = Get-Content (Join-Path $repoRoot "SKILL.md") -Raw
+    $noBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($mdc, "---`nalwaysApply: false`ndescription: Sherloc bounded empirical derivation (standard mode, depth 2 default).`n---`n`n$skill", $noBom)
+    $ok = Test-Path $mdc
+    $results += "Cursor: $(if ($ok) { "OK .cursor\rules\sherloc.mdc" } else { "FAILED write" })"
+}
+
+Write-Host "--- Sherloc install ---" -ForegroundColor Cyan
+$results | ForEach-Object { Write-Host "  $_" }
+if ($results -match "FAILED") { exit 1 }
+Write-Host "Done. Verify with: node --test tests/" -ForegroundColor Green

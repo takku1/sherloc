@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sherloc.dev/schemas/proof-ledger.schema.json",
+  "title": "Sherloc proof ledger line (hybrid lightweight contract)",
+  "type": "object",
+  "required": [
+    "claim_id",
+    "claim",
+    "depends_on",
+    "depth",
+    "test_inspection",
+    "execution_command",
+    "observation",
+    "inference",
+    "status"
+  ],
+  "properties": {
+    "claim_id": { "type": "string", "minLength": 1 },
+    "claim": { "type": "string", "minLength": 1 },
+    "depends_on": { "type": "array", "items": { "type": "string" } },
+    "supports_models": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "weakens_models": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "depth": { "type": "integer", "minimum": 0 },
+    "test_inspection": { "type": "string" },
+    "execution_command": { "type": "string" },
+    "observation": { "type": "string" },
+    "inference": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": ["Open", "Pending", "Supports", "Contradicts", "Falsified", "Inconclusive", "Assumption", "Quarantined", "Established", "Serendipity"]
+    },
+    "confidence_before": { "type": ["string", "number"] },
+    "confidence_after": { "type": ["string", "number"] },
+    "confidence_method": {
+      "type": "string",
+      "enum": ["qualitative judgment", "calibrated probability", "Bayesian update", "likelihood ratio", "benchmark outcome", "mathematical proof", "assumption"]
+    },
+    "basis": { "type": "string" },
+    "prediction": { "type": "string" },
+    "property": { "type": "string", "description": "Boolean predicate for property-based reading, e.g. forall x: pre(x) => post(f(x))" },
+    "cost": { "type": "string", "enum": ["very low", "low", "medium", "high", "very high"] },
+    "evidence_type": {
+      "type": "string",
+      "enum": ["mathematical proof", "calculation", "experiment", "observation", "source citation", "simulation", "static analysis", "benchmark", "trace", "expert testimony", "assumption"]
+    },
+    "base_rate": { "type": "string" }
+  },
+  "additionalProperties": false
+}

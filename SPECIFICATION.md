@@ -91,7 +91,7 @@ Reproducibility target:
 Initial model:
 Alternative models:
 Unknowns:
-Dependency graph: (For standard and full modes)
+Dependency graph: (optional in standard, required in full)
 
 Model scorecard:
 Evidence registry:
@@ -118,6 +118,8 @@ Next action:
 ```
 
 ## Proof Ledger
+
+The machine-readable contract lives in `schemas/proof-ledger.schema.json` (ledger line) and `schemas/sherloc-output.schema.json` (investigation). Validate JSON outputs with `node src/sherloc_validator.mjs <output.json>`. SKILL.md is the concise source of truth; the `.codex/commands/sherloc.md` command and `sherloc.skill` ZIP are generated from it via `node src/build_skill.mjs` — do not hand-edit them.
 
 Each proof line should use this structure:
 
@@ -204,7 +206,7 @@ If the investigation requires machine-checkable transition rules, exhaustive sta
 
 ## Dependency Graph
 
-In `standard` and `full` modes, generate a Mermaid.js flowchart to visualize the derivation path.
+In `full` mode, include a Mermaid.js flowchart to visualize the derivation path. In `standard` mode it is optional — include it when the dependency structure is what discriminates between models.
 
 - **Structure**: `flowchart TD`
 - **Nodes**: Claim IDs (e.g., `1`, `2.1`).

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sherloc.dev/schemas/sherloc-output.schema.json",
+  "title": "Sherloc investigation output (standard/depth-2 default)",
+  "type": "object",
+  "required": ["proposition", "mode", "depth_target", "initial_model", "proof_ledger", "conclusion"],
+  "properties": {
+    "proposition": { "type": "string", "minLength": 1 },
+    "mode": { "type": "string", "enum": ["compact", "standard", "full"], "default": "standard" },
+    "decision_target": { "type": "string" },
+    "evidence_standard": { "type": "string" },
+    "depth_target": { "type": "integer", "minimum": 0, "default": 2 },
+    "stop_condition": { "type": "string" },
+    "reproducibility_target": { "type": "string" },
+    "initial_model": { "type": "string" },
+    "alternative_models": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "unknowns": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "dependency_graph": { "type": ["string", "null"], "description": "Mermaid flowchart TD; optional in standard, required in full" },
+    "proof_ledger": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "proof-ledger.schema.json" }
+    },
+    "conclusion": { "type": "string" },
+    "remaining_uncertainty": { "type": "string" },
+    "failure_modes": { "type": "string" },
+    "disconfirming_evidence": { "type": "string" },
+    "next_action": { "type": "string" }
+  },
+  "additionalProperties": true
+}

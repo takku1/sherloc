@@ -28,14 +28,14 @@ You can invoke the system by asking an agent to "Run /sherloc" on a specific que
 ## Repository Structure
 
 - `SPECIFICATION.md`: The full technical specification of the Sherloc method.
-- `SKILL.md`: Codex-compatible skill definition.
-- `sherloc.skill`: Compiled skill artifact.
-- `.codex/commands/`: Command definitions for Codex agents.
+- `SKILL.md`: The single source of truth (concise skill definition). Defaults: standard mode, depth 2.
+- `sherloc.skill`: Generated skill artifact (ZIP of `SKILL.md` + `references/`). Rebuild with `node src/build_skill.mjs`, never hand-edit.
+- `.codex/commands/`: Generated command definitions for Codex agents (do not hand-edit).
 - `references/`: Detailed documentation on formalisms and full-mode ledgers.
 
 ## Installation
 
-A PowerShell installation script `install.ps1` is provided to set up Sherloc for various AI environments (Claude, Gemini, Codex).
+`install.ps1` (Windows) and `install.sh` (POSIX) set up Sherloc for Codex, Claude, Gemini, and Cursor with verification. Validate outputs with `node src/sherloc_validator.mjs`; run tests with `node --test tests/`.
 
 ```powershell
 ./install.ps1

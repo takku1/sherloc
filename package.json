@@ -1,0 +1,14 @@
+{
+  "name": "sherloc",
+  "version": "2.0.0",
+  "description": "Bounded empirical derivation with checkable contracts (hybrid lightweight proof core)",
+  "type": "module",
+  "scripts": {
+    "build": "node src/build_skill.mjs",
+    "validate": "node src/sherloc_validator.mjs",
+    "test": "node --test tests/"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

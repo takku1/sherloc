@@ -1,100 +1,102 @@
 ---
 name: sherloc
-description: A formal system for bounded empirical derivation and logical auditing. Use for root-cause analysis, verification of complex system claims, or formal reasoning audits where cognitive bias and hypothesis-locking must be minimized.
+description: Bounded empirical derivation with checkable contracts. Use for root-cause analysis, claim verification, or reasoning audits where bias and hypothesis-locking must be minimized. Default standard mode, depth 2.
 ---
 
 # Sherloc Formal Reasoning System
 
-Apply the `/sherloc` method to decompose a proposition, system, or argument into a dependency-aware proof ledger. This system mitigates hypothesis-locking by initializing a primary model, maintaining competing alternative models, applying adversarial verification, and executing evidence-driven `Serendipity` pivots when empirical data invalidates prior dependencies.
+Apply `/sherloc` to decompose a proposition into a dependency-aware proof ledger. Default: `Mode: standard`, `Depth target: 2`. Only run the mode/formalism checks when the mode is genuinely unclear.
 
-## 1. Operating Mode Selection
+## 1. Proof Core (hybrid lightweight — precise, no prover required)
 
-Evaluate the investigation using the Mode Selection Rubric to determine the required level of rigor.
+Each ledger line is a checkable contract, not prose:
 
-**Mode Selection Rubric:**
-Quantify each parameter (1-5):
-1. Reversibility risk
-2. Safety / harm risk
-3. Organizational exposure
-4. Evidence volatility
-5. Strategic/Adversarial interference
-6. System complexity
+- **Claim contract (Hoare form):** `{Require} Test {Ensure}` where `Require` = `Depends on` + `Assumption` + `Prediction`, `Test` = `Test / inspection` + `Execution command`, `Ensure` = `Observation` must entail `Inference`. If `Observation` does not entail `Inference`, the line fails.
+- **Invariant:** `Invariant` clauses hold across pivots. A pivot that breaks an invariant must name the violation explicitly.
+- **Refinement annotation (optional):** `Claim: {v: Prop | check(v)}` e.g. `{v: Int | 0 <= v && v < 100}`. Annotations are comments; no toolchain is required.
+- **Property test (preferred for empirical claims):** state `Property:` as a boolean predicate plus generator. A failure must shrink to a minimal counterexample recorded in `Observation`.
+- **Dependency DAG:** `Depends on` forms a DAG. Propagation rule: if any `d` in `Depends on` becomes `Falsified` or `Contradicts`, set this line to `Quarantined` until re-established. This is the paraconsistent localization: contradictions stay local.
+- **Confidence:** one scale per investigation. Qualitative default: High (>90%), Medium (60-90%), Low (<60%). Numeric `0.00-1.00` allowed. `calibrated probability` requires a calibration basis in outcome tracking; otherwise use `qualitative judgment`, `Bayesian update`, `likelihood ratio`, `benchmark outcome`, `mathematical proof`, or `assumption`.
 
-**Mode Thresholds:**
-- **6-12 -> `compact`:** Minimal ledger for low-impact, reversible investigations with low evidence volatility.
-- **13-21 -> `standard`:** Default system for dependency-aware investigation. Includes alternative models, contradiction tracking, and evidence-driven `Serendipity` pivots.
-- **22+ (or any single parameter at 5) -> `full`:** Maximum rigor for high-impact, public, or safety-critical systems. **Reference [references/full_mode.md](references/full_mode.md) for full-mode data structures.**
+Status lattice (unified vocabulary — use only these):
 
-## 2. Formalism Evaluation
+`Open | Pending | Supports | Contradicts | Falsified | Inconclusive | Assumption | Quarantined | Established | Serendipity`
 
-Identify if the proposition requires escalation to specific formal frameworks. Evaluate these parameters:
-- Retractable conclusions?
-- Active contradictions?
-- Epistemic, doxastic, or temporal constraints?
-- Causal/interventional claims?
-- Strategic/Deceptive evidence sources?
-- Probabilistic dependence?
-- Computational complexity bounds?
+## 2. Mode Selection (only when unclear)
 
-**If any parameter is affirmative, consult [references/formalisms.md](references/formalisms.md) to select the appropriate formal framework.** Record the selection in the Evidence Standard or Variable Ledger.
+Score 1-5: reversibility risk, safety/harm, organizational exposure, evidence volatility, adversarial interference, system complexity.
 
-## 3. Core Structure Initialization
+- **6-12 -> `compact`:** minimal ledger, reversible low-impact questions.
+- **13-21 -> `standard`:** default. Alternatives, contradiction tracking, `Serendipity` pivots.
+- **22+ (or any single 5) -> `full`:** audit-grade. Load [references/full_mode.md](references/full_mode.md) for full ledger templates.
 
-Initialize the response using this formal structure:
+## 3. Formalism Escalation (only when it changes the outcome)
+
+If any answer is `Yes`, consult [references/formalisms.md](references/formalisms.md) and record the choice in `Evidence standard`. Otherwise stay with the proof ledger.
+
+Retractable conclusions? Active contradictions? Belief/knowledge/time-indexed claims? Causal/interventional claims? Strategic/deceptive sources? Probabilistic dependence? Large search or consistency checking?
+
+Rule: choose the lightest formalism that changes what is tested or concluded. If machine checking is required (state search, invariants, SAT), cite the external tool artifact in `Reproducibility` instead of simulating it in prose.
+
+## 4. Core Structure (copy-paste, keep minimal)
 
 ```text
-Proposition: [The claim or question]
-Mode: [compact | standard | full]
-Decision target: [Objective function]
-Evidence standard: [Required rigor level]
-Depth target: [Recursive depth limit]
+Proposition: [claim or question]
+Mode: [compact | standard | full, default standard]
+Decision target: [objective function]
+Evidence standard: [ledger + optional formalism/tool]
+Depth target: [default 2]
 
-Initial model: [Primary hypothesis]
-Alternative models: [Competing hypotheses]
-Unknowns: [Unresolved variables]
-Dependency graph: [Required for standard/full: Mermaid.js flowchart TD mapping Claim IDs and Status]
+Initial model: [primary hypothesis]
+Alternative models: [competing hypotheses]
+Unknowns: [unresolved variables]
+Dependency graph: [optional in standard, required in full: Mermaid flowchart TD, Claim IDs and Status]
 
 Proof ledger:
-[Ledger entries]
+[ledger entries]
 
-Conclusion: [Summary of findings]
-Remaining uncertainty: [Quantified or qualitative entropy]
-Failure modes: [Logical or empirical vulnerabilities]
-Disconfirming evidence: [Falsification conditions]
-Next action: [Required follow-up]
+Conclusion: [summary]
+Remaining uncertainty: [quantified or qualitative entropy]
+Failure modes: [logical or empirical vulnerabilities]
+Disconfirming evidence: [falsification conditions]
+Next action: [required follow-up]
 ```
 
-## 4. Proof Ledger Maintenance
+## 5. Proof Ledger (core required, extended optional)
 
-Construct the `Proof ledger` using this atomic line structure. Maintain strict separation between observation (raw data) and inference (interpretation).
+Core — every line must have these (frictionless default):
 
 ```text
-N. Claim: [Atomic sub-claim]
-   Claim id: [Unique identifier]
-   Depends on: [Prerequisite Claim IDs]
-   Supports model(s): [IDs of strengthened models]
-   Weakens model(s): [IDs of weakened models]
-   Depth: [Integer: 0=root, 1=direct evidence, n=recursive obligation]
-   Basis: [Rational basis for claim]
-   Test / inspection: [Verification protocol]
-   Execution command: [Literal shell command/script for technical evidence, or "N/A"]
-   Cost: [very low | low | medium | high | very high]
-   Evidence type: [mathematical proof | calculation | experiment | observation | source citation | simulation | static analysis | benchmark | trace | expert testimony | assumption]
-   Base rate / reference class: [Empirical frequency or "Unavailable"]
-   Confidence method: [qualitative judgment | calibrated probability | Bayesian update | likelihood ratio | benchmark outcome | mathematical proof | assumption]
-   Observation: [Raw empirical data]
-   Inference: [Logical interpretation of data]
-   Status: [Open | Pending | Supports | Contradicts | Falsified | Inconclusive | Assumption | Quarantined | Established | Serendipity]
-   Confidence before: [Prior value]
-   Confidence after: [Posterior value]
+N. Claim: [atomic sub-claim, optionally {v: Prop | check(v)}]
+   Claim id: [unique id]
+   Depends on: [prerequisite IDs, or "none"]
+   Supports model(s): [IDs] / Weakens model(s): [IDs]
+   Depth: [0=root, 1=direct evidence, n=recursive obligation]
+   Test / inspection: [verification protocol + Property: boolean predicate when empirical]
+   Execution command: [literal runnable command, or "N/A"]
+   Observation: [raw data only]
+   Inference: [interpretation; must follow from Observation]
+   Status: [one unified label above]
+   Confidence before/after: [prior -> posterior + method]
 ```
 
-## 5. Execution Mandates
+Extended — add only when it discriminates between models:
 
-1. **Iterative Derivation:** Do not proceed to a conclusion without populating the ledger.
-2. **Dependency Propagation:** If a prerequisite claim status changes to `Falsified` or `Contradicts`, update all dependent claims to `Quarantined` or `Open`.
-3. **Paraconsistent Quarantine:** Localize contradictions. Mark dependency-tainted claims as `Quarantined` and continue reasoning in unaffected logical regions.
-4. **Serendipity Pivot:** Execute `Serendipity` when an alternative model achieves superior support, a core dependency is invalidated, or a hidden variable is identified. Define the explicit pivot threshold.
-5. **Confidence Calibration:** Map qualitative labels to probabilities: High (>90%), Medium (60-90%), Low (<60%).
-6. **Epistemological Distinction:** Differentiate between internal coherence (logical consistency) and external correspondence (empirical matching).
-7. **Logical Aggregation:** Explicitly state the method used to rank models (e.g., qualitative weighing, Bayesian update, likelihood ratio).
+```text
+   Basis: [rational basis] | Prediction: [expected observation per model]
+   Cost: [very low | low | medium | high | very high, prefer lowest discriminating test]
+   Evidence type: [mathematical proof | calculation | experiment | observation | source citation | simulation | static analysis | benchmark | trace | expert testimony | assumption]
+   Base rate / reference class: [frequency or "Unavailable"]
+```
+
+Rules: never mix `Observation` and `Inference`. At the depth limit mark unexpanded claims `Open`, `Pending`, or `Assumption`. Every major claim needs evidence or an explicit `Assumption` label.
+
+## 6. Execution Mandates
+
+1. **Ledger first:** no conclusion without populated ledger lines.
+2. **Propagate:** `Falsified`/`Contradicts` in a dependency forces dependents to `Quarantined` or `Open`.
+3. **Quarantine locally:** keep reasoning outside the tainted region; resolve by replacing, falsifying, or re-establishing.
+4. **Serendipity pivot:** pivot only with an explicit threshold (e.g. `M2 support > M0 with fewer open obligations`). Record trigger, change, and next discriminating test.
+5. **Calibrate:** High (>90%), Medium (60-90%), Low (<60%). No numeric precision without a justifying method.
+6. **Coherence ≠ correspondence:** internal consistency is necessary but not sufficient; state external match separately.
+7. **Aggregate explicitly:** name the ranking method (`qualitative weighing`, `Bayesian update`, `likelihood ratio`, `benchmark score`, `formal proof`). Record strongest for/against lines and decisive unresolved dependencies.
